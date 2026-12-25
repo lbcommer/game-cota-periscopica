@@ -25,6 +25,11 @@ Para comprobar cambios con Playwright:
 - `lib/`: three.js incluido en el repositorio. No se edita.
 - `tools/bake/`: código en C que genera las texturas `.webp` de `assets/`.
 
+## Versión
+
+- `js/version.js` es el único sitio con el número; el menú lo muestra en pequeño (`v1.1.0`).
+- Cada cambio que llegue al jugador sube la versión y añade su entrada en `CHANGELOG.md`, en el mismo commit: el último número para arreglos, el del medio para novedades y el primero para cambios grandes. Los cambios solo de documentación o herramientas no la suben.
+
 ## Progreso guardado
 
 - Clave `cota-periscopica` de `localStorage`. `done[id]={x}` es misión cumplida (`x:1` en experto) y `sunk[id]` es objetivo hundido sin haber escapado.

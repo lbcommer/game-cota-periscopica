@@ -1,6 +1,6 @@
 // Arranque, bucle, entrada del jugador y flujo de pantallas.
 import {Sim,D,KN,wrap,TYPE} from './sim.js';import {MISSIONS} from './missions.js';import {World} from './world.js';import {Room} from './room.js';import {Sound} from './audio.js';import {UI,RN,$,mmss,layout} from './ui.js';
-import {save,store,stored,complete,sunk} from './save.js';import * as install from './install.js';import * as share from './share.js';
+import {VERSION} from './version.js';import {save,store,stored,complete,sunk} from './save.js';import * as install from './install.js';import * as share from './share.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
 const small=Math.min(innerWidth,innerHeight)<500,low=save.q?save.q=='low':small||(navigator.hardwareConcurrency||8)<=4;
 const ui=new UI(),snd=new Sound();snd.on=save.snd;let world,room,L,sim=null,m=null,mode='load',st='look',speed=1,paused=false,tube=null,tgt=null,sol=null,trail=[],scale=.07,hintI=0,overT=null,last=0,solT=0,shot=0,pic=null,ach=null;
@@ -15,7 +15,7 @@ function menu(){mode='menu';sim=null;world.clear();if(world.P!==undefined)world.
   if(n)achieve({title:n==MISSIONS.length?'Las seis misiones cumplidas':n==1?'1 misión cumplida':n+' misiones cumplidas',sub:'Ataques reales de la Segunda Guerra Mundial',stats:[['Misiones',`${n} de ${MISSIONS.length}`],...(x?[['En modo experto',String(x)]]:[])]},`He cumplido ${n} de las ${MISSIONS.length} misiones de Cota periscópica, un juego de submarinos para el navegador. ¿Cuántas consigues tú?`);
   screen(`<div class="wrap"><h1>Cota periscópica</h1><p>Mandas un submarino alemán en seis ataques reales de la Segunda Guerra Mundial.</p><div class="ml">${MISSIONS.map((q,i)=>`<button class="m" data-a="brief:${i}"><b>${q.title}</b><span>${q.boat} · ${q.date}</span><em${save.done[q.id]?'':' class="w"'}>${save.done[q.id]?'Cumplida':save.sunk[q.id]?'Falta escapar':''}</em></button>`).join('')}</div>
   ${stored?'':'<p class="d">Este navegador no deja guardar el progreso. Prueba fuera de la navegación privada.</p>'}<div class="acts">${n?b('share','Compartir logros'):''}${install.canInstall()?b('install','Añadir a inicio'):''}</div><div class="acts" id="shl"></div>
-  <div class="acts">${b('help','Cómo se juega')}${b('snd',save.snd?'Sonido: sí':'Sonido: no')}${b('qual',low?'Gráficos: ligeros':'Gráficos: altos')}</div></div>`);}
+  <div class="acts">${b('help','Cómo se juega')}${b('snd',save.snd?'Sonido: sí':'Sonido: no')}${b('qual',low?'Gráficos: ligeros':'Gráficos: altos')}</div><p class="ver">v${VERSION}</p></div>`);}
 // Prepara la lámina al abrir la pantalla: iOS solo deja compartir justo después del toque
 function achieve(o,text){const a=ach={text,file:null};a.ready=share.card(o).then(f=>a.file=f,()=>null);}
 async function shareAch(){const a=ach;if(!a)return;await a.ready;if(await share.send(a.file,a.text)=='no'&&a==ach&&$('shl'))$('shl').innerHTML=share.links(a.file,a.text);}

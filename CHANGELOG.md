@@ -1,0 +1,20 @@
+# Versiones
+
+El número está en `js/version.js` y se ve en pequeño al final del menú.
+
+## 1.1.0 (25 de diciembre de 2026)
+
+- Compartir logros, con una lámina que lleva la foto del impacto por el periscopio.
+- Añadir el juego a la pantalla de inicio, con instrucciones para iPhone y iPad.
+- La misión se guarda al cumplir el objetivo, aunque salgas antes de la pantalla final.
+- Vista previa del enlace en redes y mensajería.
+- Número de versión en el menú.
+
+## 1.0.1 (25 de diciembre de 2026)
+
+- Sonido en iPhone con el modo silencio activado.
+- Iconos de la página.
+
+## 1.0.0 (25 de diciembre de 2026)
+
+- Primera versión jugable, con seis misiones.
