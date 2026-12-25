@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Cota periscópica</title>
+<meta name="claude:search" content="Juego de submarinos en 3D para el navegador, en español. Mandas un U-Boot en la Segunda Guerra Mundial: miras por el periscopio, calculas el tiro, lanzas torpedos y esquivas cargas de profundidad en misiones basadas en hundimientos reales. Simulador naval, submarine simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./lib/three.min.js","three/addons/environments/RoomEnvironment.js":"./lib/RoomEnvironment.js"}}</script>
+</head><body>
+<div id="app">
+  <canvas id="c" aria-label="Vista del juego"></canvas>
+  <canvas id="map" hidden></canvas>
+  <div id="bez"></div><div id="ring"></div>
+  <canvas id="ov"></canvas>
+  <div id="hud"></div>
+  <div id="msgs" aria-live="polite"></div>
+  <div id="scr" class="scr"><div class="load"><h1>Cota periscópica</h1><p id="ld">Cargando el mar…</p><div class="bar"><i id="lb"></i></div></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body></html>
