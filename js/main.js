@@ -1,9 +1,9 @@
 // Arranque, bucle, entrada del jugador y flujo de pantallas.
-import {Sim,D,KN,wrap,TYPE} from './sim.js';import {MISSIONS} from './missions.js';import {World} from './world.js';import {Room} from './room.js';import {Sound} from './audio.js';import {UI,RN,$,mmss,layout} from './ui.js';
+import {Sim,D,KN,wrap,TYPE} from './sim.js';import {MISSIONS} from './missions.js';import {World} from './world.js';import {Room} from './room.js';import {Sound} from './audio.js';import {UI,RN,$,mmss,layout,BOOM} from './ui.js';
 import {VERSION} from './version.js';import {save,store,stored,complete,sunk} from './save.js';import * as install from './install.js';import * as share from './share.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
 const small=Math.min(innerWidth,innerHeight)<500,low=save.q?save.q=='low':small||(navigator.hardwareConcurrency||8)<=4;
-const ui=new UI(),snd=new Sound();snd.on=save.snd;let world,room,L,sim=null,m=null,mode='load',st='look',speed=1,paused=false,tube=null,tgt=null,sol=null,trail=[],scale=.07,hintI=0,overT=null,last=0,solT=0,shot=0,pic=null,ach=null;
+const ui=new UI(),snd=new Sound();snd.on=save.snd;let world,room,L,sim=null,m=null,mode='load',st='look',speed=1,paused=false,tube=null,tgt=null,sol=null,trail=[],booms=[],scale=.07,hintI=0,overT=null,last=0,solT=0,shot=0,pic=null,ach=null;
 const view={b:0,pitch:0,z:0,nom:38,lens:2.2,mode:'cine',cx:0,cy:0,R:100,fovV:30};
 const S=$('scr');
 // --- pantallas ---
@@ -26,7 +26,7 @@ function brief(i){m=MISSIONS[i];mode='brief';world.clear();world.setPreset(m.pre
   screen(`<div class="wrap"><p class="d">${m.date} · ${m.place}</p><h2>${m.title}</h2><p>${m.intro}</p><div class="goal"><p>${m.goal}</p><div class="cap">${m.boat}, ${m.type} · ${nt} tubos y ${m.reserve} torpedos de reserva</div></div>
   <div class="seg opt">${b('exp:0','Tiro asistido',save.expert?'':'on')}${b('exp:1','Experto',save.expert?'on':'')}</div><div class="cap" id="xp">${xp()}</div><div class="acts"><button class="b big" data-a="start:${i}">Zafarrancho de combate</button>${b('menu','Volver')}</div></div>`,'br');}
 const xp=()=>save.expert?'Tú estimas distancia, velocidad y ángulo. Hay torpedos defectuosos, como en 1939 y 1940.':'El oficial de tiro calcula la solución mientras observas el blanco.';
-function start(i){m=MISSIONS[i];shot=0;pic=null;sim=new Sim(m,{expert:save.expert});world.setMission(sim,m);screen('');mode='game';speed=1;paused=false;tube=null;tgt=null;trail=[];hintI=0;overT=null;view.z=0;view.pitch=0;const g=sim.ships.filter(k=>k.target).sort((a,c)=>sim.rel(a).r-sim.rel(c).r)[0];view.b=sim.rel(g).b-.12;ui.shown=null;room.need&&setRoom();station('look');snd.event({type:'battle'},sim);ui.msg(m.goal,0,5200);}
+function start(i){m=MISSIONS[i];shot=0;pic=null;sim=new Sim(m,{expert:save.expert});world.setMission(sim,m);screen('');mode='game';speed=1;paused=false;tube=null;tgt=null;trail=[];booms=[];hintI=0;overT=null;view.z=0;view.pitch=0;const g=sim.ships.filter(k=>k.target).sort((a,c)=>sim.rel(a).r-sim.rel(c).r)[0];view.b=sim.rel(g).b-.12;ui.shown=null;room.need&&setRoom();station('look');snd.event({type:'battle'},sim);ui.msg(m.goal,0,5200);}
 function setRoom(){if(!room||room.maxD!=m.maxD){room=new Room(world.r,m.maxD,low);room.maxD=m.maxD;}room.shadowed=false;room.frame(L.w,L.h);}
 const lookMode=()=>sim.surfaced?'bridge':'peri';
 function station(s){st=s;const vm=s=='look'?lookMode():s;if(s=='look')view.mode=vm;$('map').hidden=s!='map';$('c').hidden=s=='map';ui.build(L,vm,sim,{});place();}
@@ -70,7 +70,7 @@ function onEvent(e){world.event(e);snd.event(e,sim,view.mode);const slow=()=>set
   case'alarm':M('¡Alarma! ¡Inmersión!',2);break;case'surface':M('En superficie');if(st=='look')station('look');break;case'dive':if(st=='look')station(sim.s.oDepth>15?'room':'look');else ui.st=='room'&&0;break;
   case'fire':M(`Torpedo al agua. Impacto en ${mmss(e.eta)}`);break;case'hit':slow();M(e.dead?`¡Impacto! ${TYPE[e.ship.kind]} tocado de muerte`:`¡Impacto en el ${TYPE[e.ship.kind].toLowerCase()}!`,0,4200);if(st=='look'&&(e.dead||!pic))shot=e.dead?1.1:.7;break;case'sinking':setTimeout(()=>sim&&M(`El ${e.ship.kind=='corvette'?'escolta':nm(e.ship)} se hunde`),4300);break;
   case'miss':M('El torpedo ha fallado');break;case'dud':M(e.near?'Demasiado cerca: el torpedo no se ha armado':'El torpedo ha golpeado sin explotar',2);break;case'alert':slow();M('El enemigo está en alerta',2);break;case'seen':slow();M(e.sonar?'Nos han localizado con el ASDIC':sim.surfaced?'¡Nos han visto!':'¡Han visto el periscopio!',2);break;
-  case'attackrun':slow();M('¡El escolta viene hacia nosotros!',2);break;case'drop':slow();M('¡Cargas al agua! Gira y cambia de cota',2);break;case'dc':{const k=cl(1.2-e.d/140,0,1);world.shake=Math.max(world.shake,k*3.2);room.shock(k);if(e.d<160)slow();break;}case'shell':if(e.hit){world.shake=3;room.shock(.8);M('¡Nos han alcanzado!',2);}slow();break;
+  case'attackrun':slow();M('¡El escolta viene hacia nosotros!',2);break;case'drop':slow();M('¡Cargas al agua! Gira y cambia de cota',2);break;case'dc':{booms=booms.filter(q=>sim.t-q.t<BOOM);booms.push(e);const k=cl(1.2-e.d/140,0,1);world.shake=Math.max(world.shake,k*3.2);room.shock(k);if(e.d<160)slow();break;}case'shell':if(e.hit){world.shake=3;room.shock(.8);M('¡Nos han alcanzado!',2);}slow();break;
   case'leak':M('¡Vía de agua!',2);break;case'lost':M('El escolta ha perdido el contacto');break;case'loaded':M(`Tubo ${RN[e.tube]} cargado`);break;case'ram':world.shake=4;room.shock(1);break;case'newship':slow();world.addShip(e.ship);M('Un destructor entra en la bahía',2);break;
   case'objective':{const esc=sim.hunted().length||sim.lateT!=null;esc?sunk(m.id):complete(m.id,sim.expert);slow();M(esc?'Objetivo cumplido. Ahora escapa de los escoltas':'Objetivo cumplido',0,6000);break;}case'msg':M(e.txt,e.k||0,4200);break;
   case'over':slow();overT=0;if(e.r=='win')complete(m.id,sim.expert);if(!['win','ammo','gone'].includes(e.r)){snd.event({type:'crush'},sim);if(e.r!='capture'){room.shock(1);world.shake=5;}}break;}}
@@ -93,7 +93,7 @@ export function tick(dt){clock+=dt;if(mode=='game'&&sim){if(!paused){if(!sim.ove
       if(sim.over&&overT>(sim.over=='win'?1.5:4)){finish();return;}}
     if(ui.st!=(st=='look'?view.mode:st))station(st);
     const black=sim.over&&!['win','ammo','gone','capture'].includes(sim.over)?cl(overT/2.5,0,1):0;$('c').style.opacity=1-black;
-    if(st=='room'){room.render(world.post,sim.s,sim,paused?0.0001:dt,sim.t);}else if(st=='map')ui.map($('map'),sim,scale,trail);else{world.view=view;world.render(sim.t,sim,paused?0.0001:dt);if(shot>0&&!paused&&(shot-=dt)<=0)pic=share.photo($('c'),view,L);}
+    if(st=='room'){room.render(world.post,sim.s,sim,paused?0.0001:dt,sim.t);}else if(st=='map')ui.map($('map'),sim,scale,trail,booms);else{world.view=view;world.render(sim.t,sim,paused?0.0001:dt);if(shot>0&&!paused&&(shot-=dt)<=0)pic=share.photo($('c'),view,L);}
     if(!paused)ui.update({sim,view,tgt,sol,speed,tube,night:m.preset=='night',dark:view.mode=='peri'&&sim.s.scope<.3});snd.update(sim,st=='look'?view.mode:st,dt);}
   else if(mode!='load'){$('c').style.opacity=1;world.view=view;view.mode='cine';world.render(clock,null,dt);if(snd.ctx)snd.update(null);}}
 // --- carga ---

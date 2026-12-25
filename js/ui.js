@@ -1,6 +1,7 @@
 // Interfaz: disposición de mandos según pantalla, retículo, carta y pantallas de texto.
 import {dial} from './room.js';import {TYPE,MAST,KN,D} from './sim.js';
 export const RN=['I','II','III','IV','V','VI'],$=id=>document.getElementById(id);
+export const BOOM=25; // segundos que se ve en la carta una carga que ha estallado
 export const mmss=t=>{t=Math.max(0,Math.round(t));return`${t/60|0}:${String(t%60).padStart(2,'0')}`;};
 const btn=(a,t,c='',st='')=>`<button class="b ${c}" data-a="${a}" ${st?`style="${st}"`:''}>${t}</button>`;
 const MENU='<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3h3.4v14H5zM11.6 3H15v14h-3.4z"/></svg>';
@@ -62,7 +63,7 @@ export class UI{
   msg(txt,k=0,hold=3600){const b=$('msgs');if([...b.children].some(e=>e.textContent==txt))return;const e=document.createElement('div');e.textContent=txt;if(k)e.className='k'+k;b.append(e);while([...b.children].filter(c=>!c.classList.contains('h')).length>2)b.querySelector(':not(.h)').remove();setTimeout(()=>e.remove(),hold);}
   hint(txt){let e=$('msgs').querySelector('.h');if(!txt){e?.remove();return;}if(!e){e=document.createElement('div');e.className='h';$('msgs').prepend(e);}if(e.textContent!=txt)e.textContent=txt;}
   // --- carta ---
-  map(cv,sim,scale,trail){const L=this.L,dp=Math.min(2,devicePixelRatio||1),W=L.w*dp|0,H=L.h*dp|0;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H;}const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);const s=sim.s,k=scale,cx=L.w/2,cy=(L.h-(L.por?120:110))/2+20;const P=(x,z)=>[cx+(z-s.z)*k,cy-(x-s.x)*k];
+  map(cv,sim,scale,trail,booms){const L=this.L,dp=Math.min(2,devicePixelRatio||1),W=L.w*dp|0,H=L.h*dp|0;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H;}const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);const s=sim.s,k=scale,cx=L.w/2,cy=(L.h-(L.por?120:110))/2+20;const P=(x,z)=>[cx+(z-s.z)*k,cy-(x-s.x)*k];
     g.fillStyle='#d9cfae';g.fillRect(0,0,L.w,L.h);const step=k>.12?500:k>.045?1000:2000;g.lineWidth=1;g.font='500 13px BC';g.textAlign='left';g.fillStyle='#7f7552';const x0=s.x-(L.h)/k,x1=s.x+(L.h)/k,z0=s.z-L.w/k,z1=s.z+L.w/k;g.strokeStyle='#bfb48d';g.beginPath();for(let x=Math.ceil(x0/step)*step;x<x1;x+=step){const y=P(x,0)[1];g.moveTo(0,y);g.lineTo(L.w,y);}for(let z=Math.ceil(z0/step)*step;z<z1;z+=step){const X=P(0,z)[0];g.moveTo(X,0);g.lineTo(X,L.h);}g.stroke();
     // anillos de distancia y rosa
     g.strokeStyle='#a5986c';for(const r of[1000,2000,4000]){g.beginPath();g.arc(cx,cy,r*k,0,7);g.stroke();g.fillText(r/1000+' km',cx+4,cy-r*k-4);}for(const[t,a]of[['N',0],['E',90],['S',180],['O',270]]){const X=Math.sin(a*D)*(L.w/2-18),Y=-Math.cos(a*D)*(cy-70);g.textAlign='center';g.fillStyle='#5d5434';g.font='600 17px BC';g.fillText(t,cx+X,cy+Y*(a==180?.86:1)+5);}
@@ -72,6 +73,9 @@ export class UI{
       else if(hear){const[a,c]=P(s.x+Math.cos(b)*9e3,s.z+Math.sin(b)*9e3);g.strokeStyle=col;g.setLineDash([7,5]);g.lineWidth=1.3;g.beginPath();g.moveTo(cx,cy);g.lineTo(a,c);g.stroke();g.setLineDash([]);}
       else if(q.seenT!=null){const[a,c]=P(q.sx1,q.sz1);g.strokeStyle=col;g.lineWidth=1.3;g.beginPath();g.arc(a,c,7,0,7);g.stroke();g.fillStyle=col;g.fillText('hace '+mmss(sim.t-q.seenT),a+11,c+4);}}
     for(const t of sim.torps){if(t.end)continue;const[a,b]=P(t.x,t.z);g.strokeStyle='#a3281a';g.lineWidth=1.6;g.beginPath();t.trail.forEach((p,i)=>{const e=P(...p);i?g.lineTo(...e):g.moveTo(...e);});g.lineTo(a,b);g.stroke();g.fillStyle='#a3281a';g.beginPath();g.arc(a,b,3,0,7);g.fill();}
-    const[ox,oy]=P(s.x+Math.cos(s.oHd)*9e3,s.z+Math.sin(s.oHd)*9e3);g.strokeStyle='#d2601f';g.lineWidth=1.4;g.setLineDash([2,5]);g.beginPath();g.moveTo(cx,cy);g.lineTo(ox,oy);g.stroke();g.setLineDash([]);ship(s.x,s.z,s.hd,12,'#1f4b6b');g.fillStyle='#4d452a';g.textAlign='center';g.font='600 15px BC';g.fillText('Toca la carta para fijar el rumbo',cx,L.h-(L.por?136:124));
+    const[ox,oy]=P(s.x+Math.cos(s.oHd)*9e3,s.z+Math.sin(s.oHd)*9e3);g.strokeStyle='#d2601f';g.lineWidth=1.4;g.setLineDash([2,5]);g.beginPath();g.moveTo(cx,cy);g.lineTo(ox,oy);g.stroke();g.setLineDash([]);ship(s.x,s.z,s.hd,12,'#1f4b6b');
+    // cargas que han estallado, encima del submarino para que no las tape: en rojo las que hacen daño
+    for(const near of[false,true])for(const e of booms){const q=sim.t-e.t;if(q>BOOM||e.d<30!=near)continue;const [a,b]=P(e.x,e.z),f=Math.min(1,q/1.4);g.lineWidth=1.5;if(f<1){g.globalAlpha=1-f;g.strokeStyle=near?'#c22a14':'#6b4a1c';g.beginPath();g.arc(a,b,4+f*(near?26:16),0,7);g.stroke();}g.globalAlpha=1-q/BOOM;g.beginPath();g.arc(a,b,near?4.5:2.8,0,7);g.fillStyle=near?'#c22a14':'#e8b35a';g.fill();g.strokeStyle=near?'#fff0df':'#5a3c12';g.lineWidth=1.2;g.stroke();}g.globalAlpha=1;
+    g.fillStyle='#4d452a';g.textAlign='center';g.font='600 15px BC';g.fillText('Toca la carta para fijar el rumbo',cx,L.h-(L.por?136:124));
     this.mp={cx,cy,k};}
 }

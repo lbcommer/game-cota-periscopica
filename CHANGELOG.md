@@ -2,6 +2,10 @@
 
 El número está en `js/version.js` y se ve en pequeño al final del menú.
 
+## 1.2.0 (25 de diciembre de 2026)
+
+- La carta marca dónde estalla cada carga de profundidad, en rojo las que caen tan cerca que dañan el casco.
+
 ## 1.1.0 (25 de diciembre de 2026)
 
 - Compartir logros, con una lámina que lleva la foto del impacto por el periscopio.
