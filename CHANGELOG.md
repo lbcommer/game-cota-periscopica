@@ -2,6 +2,10 @@
 
 El número está en `js/version.js` y se ve en pequeño al final del menú.
 
+## 1.3.1 (25 de diciembre de 2026)
+
+- En iPhone, los botones de la carta ya no tapan el texto «Toca la carta para fijar el rumbo».
+
 ## 1.3.0 (25 de diciembre de 2026)
 
 - La sala de control enseña los torpedos que quedan: qué tubos están cargados, cuál se recarga y cuántos hay de reserva.
