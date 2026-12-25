@@ -55,6 +55,8 @@ let rt=null;function roomTouch(e){const q=room.pick(e.clientX/L.w*2-1,-(e.client
 app.addEventListener('wheel',e=>{if(!sim||paused)return;if(st=='look'){view.z=e.deltaY<0?1:0;place();}else if(st=='map')scale=cl(scale*(e.deltaY<0?1.2:.83),.012,.4);},{passive:true});
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('.scr'))e.preventDefault();},{passive:false});
 const keys={};addEventListener('keydown',e=>{if(mode!='game')return;keys[e.key]=1;const k=e.key.toLowerCase();if(k=='escape'){pause(!paused);return;}if(paused||e.repeat)return;const s=sim?.s;({z:()=>act('zoom',view.z?0:1),' ':()=>act('fire'),p:()=>act('scope'),c:()=>act('st',st=='room'?'look':'room'),m:()=>act('st',st=='map'?'look':'map'),t:()=>act('time'),h:()=>act('here'),x:()=>act('alarm'),arrowup:()=>act('spd',cl(s.oSp+1,0,4)),arrowdown:()=>act('spd',cl(s.oSp-1,0,4))})[k]?.();if(k==' '||k.startsWith('arrow'))e.preventDefault();});addEventListener('keyup',e=>{delete keys[e.key];});
+// iOS puede dejar el audio interrumpido (llamada, bloqueo): se reanuda con el siguiente toque
+for(const t of['touchend','pointerup','keydown'])addEventListener(t,()=>{if(snd.ctx&&snd.ctx.state!='running')snd.start();},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='game'&&!paused&&!sim?.over)pause(true);snd.ctx?.suspend?.();}else snd.ctx?.resume?.();});
 // --- sucesos ---
 const nm=k=>k.name&&/^(HMS|[A-Z])/.test(k.name)?(k.name.startsWith('HMS')?'HMS '+k.name.slice(4):k.name):TYPE[k.kind].toLowerCase();

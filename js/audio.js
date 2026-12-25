@@ -2,15 +2,17 @@
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
 export class Sound{
   constructor(){this.on=true;this.ctx=null;}
-  start(){if(this.ctx){this.ctx.resume?.();return;}const A=globalThis.AudioContext||globalThis.webkitAudioContext;if(!A)return;let c;try{c=this.ctx=new A();}catch{return;}
+  // iOS calla Web Audio con el iPhone en silencio salvo que la página se declare de reproducción
+  session(){try{if(navigator.audioSession)navigator.audioSession.type=this.on?'playback':'auto';}catch{}}
+  start(){this.session();if(this.ctx){if(this.ctx.state!='running')this.ctx.resume?.()?.catch?.(()=>{});return;}const A=globalThis.AudioContext||globalThis.webkitAudioContext;if(!A)return;let c;try{c=this.ctx=new A();}catch{return;}
     this.master=c.createGain();this.master.gain.value=this.on?.9:0;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.3;this.master.connect(cp);cp.connect(c.destination);
     // "agua": lo exterior pasa por aquí y se apaga al sumergirse
     this.out=c.createBiquadFilter();this.out.type='lowpass';this.out.frequency.value=9000;this.out.connect(this.master);
     const n=c.sampleRate*3,mk=f=>{const b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);f(d);return b;};this.white=mk(d=>{for(let i=0;i<n;i++)d[i]=Math.random()*2-1;});this.brown=mk(d=>{let y=0;for(let i=0;i<n;i++){y=(y+.02*(Math.random()*2-1))/1.02;d[i]=y*3.5;}for(let i=0;i<4000;i++){const k=i/4000;d[i]=d[i]*k+d[n-4000+i]*(1-k);}});
     // reverberación metálica del interior
     const ir=c.createBuffer(2,c.sampleRate*1.6,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<d.length;i++){const t=i/c.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*4.2)*(1+.6*Math.sin(t*1300+ch))*.5;}}this.rev=c.createConvolver();this.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.5;this.rev.connect(rg);rg.connect(this.master);
-    this.loops();}
-  toggle(v){this.on=v;if(this.master)this.master.gain.setTargetAtTime(v?.9:0,this.ctx.currentTime,.05);}
+    this.loops();if(c.state!='running')c.resume?.()?.catch?.(()=>{});}
+  toggle(v){this.on=v;this.session();if(this.master)this.master.gain.setTargetAtTime(v?.9:0,this.ctx.currentTime,.05);}
   noise(buf,dest,f,q,type='bandpass',loop=true){const c=this.ctx,s=c.createBufferSource();s.buffer=buf;s.loop=loop;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(dest);s.start(0,Math.random()*2);return{s,b,g};}
   osc(type,f,dest,g0=0){const c=this.ctx,o=c.createOscillator();o.type=type;o.frequency.value=f;const g=c.createGain();g.gain.value=g0;o.connect(g);g.connect(dest);o.start();return{o,g};}
   loops(){const c=this.ctx;this.sea=this.noise(this.white,this.out,520,.5);this.sea2=this.noise(this.brown,this.out,240,.4,'lowpass');this.wind=this.noise(this.white,this.out,900,2.2);this.under=this.noise(this.brown,this.master,130,.5,'lowpass');
