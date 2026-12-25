@@ -2,6 +2,10 @@
 
 El número está en `js/version.js` y se ve en pequeño al final del menú.
 
+## 1.3.0 (25 de diciembre de 2026)
+
+- La sala de control enseña los torpedos que quedan: qué tubos están cargados, cuál se recarga y cuántos hay de reserva.
+
 ## 1.2.0 (25 de diciembre de 2026)
 
 - La carta marca dónde estalla cada carga de profundidad, en rojo las que caen tan cerca que dañan el casco.
