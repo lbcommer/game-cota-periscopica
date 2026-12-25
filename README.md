@@ -19,7 +19,10 @@ Después abre <http://localhost:8000>.
 - `js/world.js`, `js/ocean.js`, `js/sky.js`, `js/ships.js`, `js/fx.js`, `js/post.js`, `js/room.js`: gráficos.
 - `js/audio.js`: sonido sintetizado con Web Audio.
 - `js/ui.js`, `js/main.js`: interfaz, controles y bucle del juego.
-- `assets/`: texturas de explosiones, humo y espuma.
+- `js/save.js`: progreso y ajustes en `localStorage`.
+- `js/share.js`: lámina de logros y menú de compartir.
+- `js/install.js`, `manifest.webmanifest`: añadir el juego a la pantalla de inicio.
+- `assets/`: texturas de explosiones, humo y espuma, e imágenes para compartir.
 - `tools/bake/`: código que genera esas texturas (`sh tools/bake/build.sh`).
 
 ## Licencias de terceros

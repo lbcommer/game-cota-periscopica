@@ -6,6 +6,24 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#05090c">
+<meta name="description" content="Manda un submarino en seis ataques reales de la Segunda Guerra Mundial. Gratis, en el navegador y sin instalar nada.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Cota periscópica">
+<meta property="og:description" content="Manda un submarino en seis ataques reales de la Segunda Guerra Mundial. Gratis, en el navegador y sin instalar nada.">
+<meta property="og:url" content="https://lbcommer.github.io/game-cota-periscopica/">
+<meta property="og:image" content="https://lbcommer.github.io/game-cota-periscopica/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cota periscópica">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+// En iOS no se enlaza el manifiesto: su start_url sustituiría a la dirección con el progreso (?p=) que se copia al icono
+if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1))document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');
+</script>
 <link rel="stylesheet" href="css/game.css">
 <script type="importmap">{"imports":{"three":"./lib/three.min.js","three/addons/environments/RoomEnvironment.js":"./lib/RoomEnvironment.js"}}</script>
 </head><body>
