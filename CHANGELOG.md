@@ -2,6 +2,10 @@
 
 El número está en `js/version.js` y se ve en pequeño al final del menú.
 
+## 1.4.0 (25 de diciembre de 2026)
+
+- En móvil se juega en vertical: al girarlo, la partida se pausa y un aviso pide volver a ponerlo derecho. En Android, con el juego instalado, la pantalla ya no gira. En tablet y ordenador no cambia nada.
+
 ## 1.3.1 (25 de diciembre de 2026)
 
 - En iPhone, los botones de la carta ya no tapan el texto «Toca la carta para fijar el rumbo».

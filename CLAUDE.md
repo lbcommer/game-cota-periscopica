@@ -11,7 +11,7 @@ Para comprobar cambios con Playwright:
 - Definir `globalThis.MANUAL=1` antes de cargar (`addInitScript`): para el bucle, y el tiempo avanza solo con `GAME.tick(dt)`. Es mucho más rápido y repetible con WebGL por software.
 - Esperar a `globalThis.READY`. Después, `GAME.act('start',0)` empieza una misión, `GAME.sim` es la simulación y `GAME.act('st','map')` pasa a la carta, que evita pintar en 3D.
 - Para forzar un final: `GAME.sim.end('win')` y unos 2 s de `tick`.
-- Mirar siempre vertical (390×664), apaisado bajo (750×340) y tablet: la disposición cambia en `layout()` de `js/ui.js`.
+- Mirar siempre vertical (390×664), ventana baja de ordenador (750×340, sin `hasTouch` ni `isMobile`) y tablet en las dos posiciones: la disposición cambia en `layout()` de `js/ui.js`.
 
 ## Arquitectura
 
@@ -21,6 +21,7 @@ Para comprobar cambios con Playwright:
 - `js/ui.js`: mandos, retículo y carta en canvas 2D.
 - `js/world.js` (escena exterior), `ocean.js`, `sky.js`, `ships.js`, `fx.js`, `post.js`, `room.js` (sala de control).
 - `js/audio.js`: todo el sonido es sintetizado; no hay archivos de audio.
+- `js/rotate.js`: en móvil solo se juega en vertical. En apaisado, `turn()` de `js/main.js` pausa, tapa el juego con `#rot` y `tick` no avanza. Las tablets quedan fuera, y por eso el manifiesto no lleva `orientation`.
 - `js/save.js`, `js/share.js`, `js/install.js`: progreso, compartir y pantalla de inicio.
 - `lib/`: three.js incluido en el repositorio. No se edita.
 - `tools/bake/`: código en C que genera las texturas `.webp` de `assets/`.

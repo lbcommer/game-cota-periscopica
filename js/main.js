@@ -1,6 +1,6 @@
 // Arranque, bucle, entrada del jugador y flujo de pantallas.
 import {Sim,D,KN,wrap,TYPE} from './sim.js';import {MISSIONS} from './missions.js';import {World} from './world.js';import {Room} from './room.js';import {Sound} from './audio.js';import {UI,RN,$,mmss,layout,BOOM} from './ui.js';
-import {VERSION} from './version.js';import {save,store,stored,complete,sunk} from './save.js';import * as install from './install.js';import * as share from './share.js';
+import {VERSION} from './version.js';import {save,store,stored,complete,sunk} from './save.js';import * as install from './install.js';import * as share from './share.js';import {sideways,lock} from './rotate.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
 const small=Math.min(innerWidth,innerHeight)<500,low=save.q?save.q=='low':small||(navigator.hardwareConcurrency||8)<=4;
 const ui=new UI(),snd=new Sound();snd.on=save.snd;let world,room,L,sim=null,m=null,mode='load',st='look',speed=1,paused=false,tube=null,tgt=null,sol=null,trail=[],booms=[],scale=.07,hintI=0,overT=null,last=0,solT=0,shot=0,pic=null,ach=null;
@@ -62,8 +62,11 @@ app.addEventListener('wheel',e=>{if(!sim||paused)return;if(st=='look'){view.z=e.
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('.scr'))e.preventDefault();},{passive:false});
 const keys={};addEventListener('keydown',e=>{if(mode!='game')return;keys[e.key]=1;const k=e.key.toLowerCase();if(k=='escape'){pause(!paused);return;}if(paused||e.repeat)return;const s=sim?.s;({z:()=>act('zoom',view.z?0:1),' ':()=>act('fire'),p:()=>act('scope'),c:()=>act('st',st=='room'?'look':'room'),m:()=>act('st',st=='map'?'look':'map'),t:()=>act('time'),h:()=>act('here'),x:()=>act('alarm'),arrowup:()=>act('spd',cl(s.oSp+1,0,4)),arrowdown:()=>act('spd',cl(s.oSp-1,0,4))})[k]?.();if(k==' '||k.startsWith('arrow'))e.preventDefault();});addEventListener('keyup',e=>{delete keys[e.key];});
 // iOS puede dejar el audio interrumpido (llamada, bloqueo): se reanuda con el siguiente toque
-for(const t of['touchend','pointerup','keydown'])addEventListener(t,()=>{if(snd.ctx&&snd.ctx.state!='running')snd.start();},{passive:true,capture:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='game'&&!paused&&!sim?.over)pause(true);snd.ctx?.suspend?.();}else snd.ctx?.resume?.();});
+for(const t of['touchend','pointerup','keydown'])addEventListener(t,()=>{if(!turned&&snd.ctx&&snd.ctx.state!='running')snd.start();},{passive:true,capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='game'&&!paused&&!sim?.over)pause(true);snd.ctx?.suspend?.();}else if(!turned)snd.ctx?.resume?.();});
+// Móvil apaisado: aviso encima de todo y juego parado; al volver a vertical, la partida sigue en pausa
+let turned=false;function turn(){const v=sideways();if(v==turned)return;turned=v;$('rot').hidden=!v;app.inert=v;if(v){ptr.clear();rt=null;if(mode=='game'&&!paused&&!sim?.over)pause(true);snd.ctx?.suspend?.();}else snd.ctx?.resume?.();}
+addEventListener('resize',turn);turn();lock();
 // --- sucesos ---
 const nm=k=>k.name&&/^(HMS|[A-Z])/.test(k.name)?(k.name.startsWith('HMS')?'HMS '+k.name.slice(4):k.name):TYPE[k.kind].toLowerCase();
 function onEvent(e){world.event(e);snd.event(e,sim,view.mode);const slow=()=>setSpeed(1),M=(t,k,h)=>ui.msg(t,k,h);switch(e.type){
@@ -83,9 +86,9 @@ let fAcc=0,fN=0,pr=1,prMax=1,cool=0;
 function resize(){L=layout(innerWidth,innerHeight);prMax=Math.min(devicePixelRatio||1,low?1.6:2);pr=pr0||Math.min(prMax,low?1.25:1.6);world?.resize(L.w,L.h,pr);if(room)room.frame(L.w,L.h);if(mode=='game'&&sim)station(st);else if(world&&mode!='load')frameCine();}
 let pr0=0;function adapt(dt){if(dt>.25)return;fAcc+=dt;if(++fN<45)return;const ms=fAcc/fN*1000;fAcc=fN=0;if(cool-->0)return;let n=pr;if(ms>36)n=Math.max(.6,pr*.84);else if(ms<18.5&&pr<prMax-.05&&!globalThis.NOUP)n=Math.min(prMax,pr*1.12);if(Math.abs(n-pr)>.03){if(n<pr)globalThis.NOUP=(globalThis.NOUP||0)+(n<pr&&fUp?1:0);fUp=n>pr;pr=pr0=n;world.resize(L.w,L.h,pr);cool=1;}}
 let fUp=false;
-export function frame(now){const dt=Math.min(.1,Math.max(.001,(now-last)/1000||.016)),raw=(now-last)/1000;last=now;tick(dt);if(!globalThis.MANUAL){adapt(raw);requestAnimationFrame(frame);}}
+export function frame(now){const dt=Math.min(.1,Math.max(.001,(now-last)/1000||.016)),raw=(now-last)/1000;last=now;tick(dt);if(!globalThis.MANUAL){if(!turned)adapt(raw);requestAnimationFrame(frame);}}
 let clock=0;
-export function tick(dt){clock+=dt;if(mode=='game'&&sim){if(!paused){if(!sim.over)sim.step(dt*speed);else{sim.t+=dt;overT+=dt;}
+export function tick(dt){if(turned)return;clock+=dt;if(mode=='game'&&sim){if(!paused){if(!sim.over)sim.step(dt*speed);else{sim.t+=dt;overT+=dt;}
       const ev=sim.ev;sim.ev=[];for(const e of ev)onEvent(e);const s=sim.s;if(!sim.over){const q=(view.z?22:55)*D*dt;if(keys.ArrowLeft)view.b=wrap(view.b-q);if(keys.ArrowRight)view.b=wrap(view.b+q);
         if(st=='look'){const want=lookMode();if(want!=view.mode||ui.st!=want)station('look');if(s.depth>16.5&&view.mode=='peri'){station('room');}}
         pickTarget();if(tgt&&!sim.expert)sim.observe(tgt,dt*speed,view.z);if((solT-=dt)<0){solT=.12;sol=tgt?sim.pick(tgt,tube):null;}
@@ -101,6 +104,6 @@ async function boot(){try{await Promise.all(['500 16px BC','600 16px BC'].map(f=
   const p=v=>{$('lb').style.width=v+'%';};try{world=new World($('c'),{low});}catch(e){screen('<div class="load"><h2>Sin 3D</h2><p>Este navegador no permite gráficos WebGL 2, que el juego necesita. Prueba con una versión reciente de Chrome, Safari o Firefox.</p></div>');throw e;}
   let n=0;await world.load(()=>p(10+18*++n));$('ld').textContent='Botando los barcos…';p(88);await new Promise(r=>setTimeout(r,30));resize();m=MISSIONS[0];setRoom();p(100);world.clear();
   $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;screen(`<div class="load"><h2>Se han perdido los gráficos</h2><p>El dispositivo ha liberado la memoria gráfica. Recarga la página para seguir.</p></div>`);});
-  install.receive(MISSIONS.map(q=>q.id));install.watch(()=>{if(mode=='menu')menu();});menu();addEventListener('resize',()=>{clearTimeout(resize.t);resize.t=setTimeout(resize,80);});last=performance.now();if(!globalThis.MANUAL)requestAnimationFrame(frame);globalThis.READY=1;}
+  install.receive(MISSIONS.map(q=>q.id));install.watch(()=>{if(mode=='menu')menu();});menu();addEventListener('resize',()=>{clearTimeout(resize.t);resize.t=setTimeout(()=>{turn();if(!turned)resize();},80);});last=performance.now();if(!globalThis.MANUAL)requestAnimationFrame(frame);globalThis.READY=1;}
 globalThis.GAME={get sim(){return sim;},get world(){return world;},view,act,tick,get L(){return L;},ui,snd,pickTarget,setPr(v){pr0=pr=v;world.resize(L.w,L.h,v);}};
 boot();

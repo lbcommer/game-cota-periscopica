@@ -19,6 +19,7 @@ Después abre <http://localhost:8000>.
 - `js/world.js`, `js/ocean.js`, `js/sky.js`, `js/ships.js`, `js/fx.js`, `js/post.js`, `js/room.js`: gráficos.
 - `js/audio.js`: sonido sintetizado con Web Audio.
 - `js/ui.js`, `js/main.js`: interfaz, controles y bucle del juego.
+- `js/rotate.js`: posición vertical en móvil.
 - `js/version.js`, `CHANGELOG.md`: número de versión y cambios de cada una.
 - `js/save.js`: progreso y ajustes en `localStorage`.
 - `js/share.js`: lámina de logros y menú de compartir.
