@@ -2,7 +2,7 @@
   "id": "/game-cota-periscopica/",
   "name": "Cota periscópica",
   "short_name": "Cota perisc.",
-  "description": "Manda un submarino en seis ataques reales de la Segunda Guerra Mundial.",
+  "description": "Manda un submarino en diez ataques reales de la Segunda Guerra Mundial.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

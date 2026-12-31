@@ -1,6 +1,6 @@
 # Cota periscópica
 
-Juego de navegador para móvil y tablet: mandas un submarino alemán de la Segunda Guerra Mundial en seis misiones basadas en hundimientos reales (Aylesbury, Norness, Royal Oak, convoy SC 7, Courageous y Barham).
+Juego de navegador para móvil y tablet: mandas un submarino alemán de la Segunda Guerra Mundial en diez misiones basadas en hundimientos reales (Aylesbury, Norness, Royal Oak, convoy SC 7, Courageous, Barham, los petroleros de Aruba, convoy PQ 17, Eagle y convoy ONS 5).
 
 ## Jugar en local
 

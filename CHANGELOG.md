@@ -2,6 +2,13 @@
 
 El número está en `js/version.js` y se ve en pequeño al final del menú.
 
+## 2.0.0 (31 de diciembre de 2026)
+
+- Cuatro misiones nuevas: los petroleros de Aruba, el convoy PQ 17, el portaaviones Eagle y el convoy ONS 5.
+- Novedades en ellas: niebla que cae durante el ataque, escoltas con radar, hielo a la deriva y costa.
+- El menú agrupa las misiones en «Primeros años» y «El cambio de marea». El progreso guardado se conserva.
+- En las misiones con varios objetivos, la partida acaba en cuanto ya no quedan barcos suficientes al alcance.
+
 ## 1.6.0 (31 de diciembre de 2026)
 
 - Aviso de ruido junto a la velocidad: bajo, medio o alto. Con más ruido, los escoltas te oyen desde más lejos.

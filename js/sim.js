@@ -12,8 +12,11 @@ export class Sim{
     const s=m.sub;this.s={x:0,z:0,hd:s.hd*D,depth:s.depth,v:s.depth?2*KN:5*KN,oSp:s.depth?2:1,oHd:s.hd*D,oDepth:s.depth,scope:s.depth?1:0,oScope:s.depth?1:0,scopeOk:true,bat:88,o2:100,hull:100,flood:0,leaks:0,silent:false,crash:false,maxD:0,crush:255+this.r()*35};
     const nT=m.tubes[0]+m.tubes[1];this.tubes=Array.from({length:nT},(_,i)=>({ready:true,aft:i>=m.tubes[0],load:0}));this.reserve=m.reserve;
     this.ships=m.ships.map((p,i)=>this.mk(p,i));this.guide=this.ships.find(k=>k.target);this.q=0;this.track=null;this.man={rng:1500,sp:8,aob:90};this.zigT=150+this.r()*90;this.course=this.guide.hd;this.lateT=null;}
-  mk(p,i){const[L,W]=DIM[p.kind];return{id:i,...p,hd:p.hd*D,L,W,sp:p.sp*KN,oSp:p.sp*KN,base:p.sp*KN,oHd:p.hd*D,hits:0,need:p.need||1,state:'ok',sink:0,list:0,trim:0,burn:0,sx:p.x,sz:p.z,spot:0,ai:p.escort?{st:'escort',c:0,est:null,ping:this.r()*3,dc:p.kind=='corvette'?40:35,gun:0,hold:0,run:0,phase:this.r()*6}:null,turn:p.kind=='destroyer'||p.kind=='corvette'?2.6:p.kind=='battleship'||p.kind=='carrier'?.75:.9};}
+  mk(p,i){const[L,W]=DIM[p.kind];return{id:i,...p,hd:p.hd*D,L,W,sp:p.sp*KN,oSp:p.sp*KN,base:p.sp*KN,hd0:p.hd*D,oHd:p.hd*D,hits:0,need:p.need||1,state:'ok',sink:0,list:0,trim:0,burn:0,sx:p.x,sz:p.z,spot:0,ai:p.escort?{st:'escort',c:0,est:null,ping:this.r()*3,dc:p.kind=='corvette'?40:35,gun:0,hold:0,run:0,phase:this.r()*6}:null,turn:p.kind=='destroyer'||p.kind=='corvette'?2.6:p.kind=='battleship'||p.kind=='carrier'?.75:.9};}
   emit(type,o={}){this.ev.push({type,t:this.t,...o});}
+  // niebla de 0 a 1 y alcances de detección con ella: `see` lo que vemos, `surf` y `scope` a qué distancia nos descubren
+  get fog(){const f=this.m.fog;return f?cl((this.t-f.from)/f.dur,0,1):0;}
+  get vis(){const v=this.m.vis,f=this.m.fog,k=this.fog;if(!k)return v;const o={};for(const q in v)o[q]=v[q]+((f.vis[q]??v[q])-v[q])*k;return o;}
   get surfaced(){return this.s.depth<5;}
   noise(){const s=this.s;if(this.surfaced)return 1;const k=s.v/KN;let n=s.silent?.06+.05*k*k/4:.16+k*k*.022;if(s.leaks&&!s.silent)n+=.15;return cl(n,0,1);}
   rel(sh){const s=this.s,dx=sh.x-s.x,dz=sh.z-s.z;return{r:hyp(dx,dz),b:Math.atan2(dz,dx)};}
@@ -45,6 +48,7 @@ export class Sim{
   _s(dt){this.t+=dt;this.subStep(dt);this.torpStep(dt);for(const k of this.ships)this.shipStep(k,dt);for(const k of this.ships)if(k.ai&&k.state=='ok')this.escStep(k,dt);this.dcStep(dt);this.bump();this.rules(dt);}
   subStep(dt){const s=this.s,m=this.m,sf=this.surfaced;const tv=(sf?SURV:SUBV)[s.oSp]*KN*(s.silent&&!sf?Math.min(1,2/Math.max(2,SUBV[s.oSp])):1)*(s.bat<=0&&!sf?0:1)*(s.flood>70?.6:1);s.v+=(tv-s.v)*(1-Math.exp(-dt/(sf?22:16)));
     const e=wrap(s.oHd-s.hd),rt=(sf?2.4:1.9)*cl(s.v/(1.7),.12,1)*D*dt;s.hd=wrap(s.hd+cl(e,-rt,rt));s.x+=Math.cos(s.hd)*s.v*dt;s.z+=Math.sin(s.hd)*s.v*dt;
+    if(m.shore&&s.x>m.shore){s.x=m.shore;s.v*=Math.exp(-dt);if(!this.land){this.land=1;this.emit('msg',{txt:'El arrecife corta el paso. Da la vuelta',k:1});}}else if(this.land&&s.x<m.shore-150)this.land=0;
     const de=s.oDepth-s.depth,up=de<0;let r=(s.crash?1.15:.42+.2*Math.min(s.v,4))*(up?1.0:1);if(s.depth>16&&s.crash)r=1.5;let dd=cl(de*.6,-r,r);dd+=s.flood/100*.55;if(s.flood>85&&dd<0)dd*=.3;const was=s.depth;s.depth=Math.max(0,s.depth+dd*dt);if(was<=5&&s.depth>5)this.emit('dive');if(was>5&&s.depth<=5)this.emit('surface');s.maxD=Math.max(s.maxD,s.depth);
     if(m.bottom&&s.depth>m.bottom-4){s.depth=m.bottom-4;if(!this.gr){this.gr=1;this.emit('msg',{txt:'Tocamos fondo',k:1});}}
     if(s.depth>15.5&&s.oScope){s.oScope=0;}s.scope=cl(s.scope+(s.oScope?1:-1)*dt/3.2,0,1);
@@ -69,14 +73,15 @@ export class Sim{
     else if(k.state=='ok'){k.oSp=k.base*(k.kind=='battleship'?.55:.25);k.crip=1;}
     this.raise(p.sx??this.s.x,p.sz??this.s.z,k);}
   raise(x,z,k){ // el ataque pone en alerta al grupo
-    if(!this.alarm){this.alarm=true;this.emit('alert');if(this.m.late&&this.lateT==null)this.lateT=this.t+this.m.late.after;}
+    if(!this.alarm){this.alarm=true;this.emit('alert');if(this.m.late&&!this.m.late.done&&this.lateT==null)this.lateT=this.t+this.m.late.after;}
     for(const e of this.ships){if(e.state!='ok')continue;if(e.ai){const a=e.ai;if(a.st=='escort'||a.st=='back'||(a.st=='hunt'&&a.c<.2)){a.st='hunt';a.t=0;const er=420*(1.25-(this.m.skill||.5));a.est={x:x+(this.r()-.5)*2*er,z:z+(this.r()-.5)*2*er,vx:0,vz:0,d:40,t:this.t};}}
-      else if(!e.crip&&e.base>0){const away=(this.r()<.5?-1:1)*(25+this.r()*30)*D;e.ev=this.t+220;e.tn=[this.t+15+this.r()*22,wrap(this.course+away)];}}}
+      else if(this.m.scatter&&hyp(e.x-x,e.z-z)>4000)continue; // navegan solos: los lejanos no se enteran
+      else if(!e.crip&&e.base>0){const away=(this.r()<.5?-1:1)*(25+this.r()*30)*D;e.ev=this.t+220;e.tn=[this.t+15+this.r()*22,wrap((this.m.scatter?e.hd0:this.course)+away)];}}}
   shipStep(k,dt){k.sp+=(k.oSp-k.sp)*(1-Math.exp(-dt/(k.ai?9:35)));if(k.state=='sinking'){k.sink+=dt/k.dur;const p=k.sink;k.trim=(k.trimT||0)*(1+p*1.2)+Math.sign(k.hl||.1)*p*p*.28;k.list=(k.listT||0)*(1+p*3)+Math.sign(k.side||1)*p*p*(k.kind=='battleship'||k.kind=='carrier'?1.35:.35);if(k.magazine&&p>.62&&!k.boom){k.boom=1;this.emit('magazine',{ship:k});}if(p>=1){k.state='sunk';this.emit('sunk',{ship:k});}}
-    else if(k.state=='ok'){k.trim+=((k.trimT||0)-k.trim)*dt*.05;k.list+=((k.listT||0)-k.list)*dt*.05;if(k.tn&&this.t>k.tn[0]){k.oHd=k.tn[1];if(!k.crip)k.oSp=k.base*1.12;k.tn=null;}if(k.ev&&this.t>k.ev&&!k.ai){k.ev=0;k.oHd=this.course;if(!k.crip)k.oSp=k.base;}}
-    const e=wrap(k.oHd-k.hd),w=k.turn*D*dt*cl(k.sp/3,0,1);k.hd=wrap(k.hd+cl(e,-w,w));k.x+=Math.cos(k.hd)*k.sp*dt;k.z+=Math.sin(k.hd)*k.sp*dt;}
+    else if(k.state=='ok'){k.trim+=((k.trimT||0)-k.trim)*dt*.05;k.list+=((k.listT||0)-k.list)*dt*.05;if(k.tn&&this.t>k.tn[0]){k.oHd=k.tn[1];if(!k.crip)k.oSp=k.base*1.12;k.tn=null;}if(k.ev&&this.t>k.ev&&!k.ai){k.ev=0;k.oHd=this.m.scatter?k.hd0:this.course;if(!k.crip)k.oSp=k.base;}}
+    const e=wrap(k.oHd-k.hd),w=k.turn*D*dt*cl(k.sp/3,0,1);k.hd=wrap(k.hd+cl(e,-w,w));k.x+=Math.cos(k.hd)*k.sp*dt;k.z+=Math.sin(k.hd)*k.sp*dt;if(this.m.shore)k.x=Math.min(k.x,this.m.shore+100);}
   spotted(k,dt){ // vigías: superficie o periscopio
-    const s=this.s,v=this.m.vis,{r}=this.rel(k);let R=0;if(s.depth<9){const asp=Math.abs(Math.sin(Math.atan2(s.z-k.z,s.x-k.x)-s.hd));R=v.surf*(.55+.45*asp)*(.75+.35*s.v/(8.7));}else if(s.scope>.3&&s.depth<14.5)R=v.scope*(.7+Math.max(0,s.v/KN-2)*.16);
+    const s=this.s,v=this.vis,{r}=this.rel(k);let R=0;if(s.depth<9){const asp=Math.abs(Math.sin(Math.atan2(s.z-k.z,s.x-k.x)-s.hd));R=(this.m.radar&&!k.ai?Math.min(v.surf,v.see*.5):v.surf)*(.55+.45*asp)*(.75+.35*s.v/(8.7));}else if(s.scope>.3&&s.depth<14.5)R=v.scope*(.7+Math.max(0,s.v/KN-2)*.16);
     if(r<R)k.spot+=dt*(1.6-r/R)/(s.depth>9?26:k.ai?9:16);else k.spot=Math.max(0,k.spot-dt*.03);return k.spot>=1;}
   escStep(k,dt){const a=k.ai,s=this.s,{r}=this.rel(k),skill=this.m.skill||.5;a.t=(a.t||0)+dt;
     const see=this.spotted(k,dt);if(see){if(a.st=='escort'||a.st=='back'){this.emit('seen',{ship:k});this.raise(s.x,s.z,k);}a.st=a.st=='attack'?'attack':'hunt';a.est={x:s.x,z:s.z,vx:Math.cos(s.hd)*s.v,vz:Math.sin(s.hd)*s.v,d:Math.max(12,s.depth),t:this.t};a.c=Math.max(a.c,.6);a.t=0;}
@@ -105,12 +110,14 @@ export class Sim{
   bump(){const s=this.s;for(const k of this.ships){if(k.ai||k.state=='sunk')continue;const dx=s.x-k.x,dz=s.z-k.z,c=Math.cos(k.hd),q=Math.sin(k.hd),l=dx*c+dz*q,w=-dx*q+dz*c,dr=k.L>150?10.5:8.5;if(Math.abs(l)<k.L*.5&&Math.abs(w)<k.W*.5+2){if(s.depth<dr-1){if(this.t-(this.bt||-99)>6){this.bt=this.t;this.emit('ram');this.hurt(s.depth<5?70:38,'ram');}}if(s.depth<dr+5&&s.scope>.3&&s.scopeOk){s.scopeOk=false;s.oScope=0;this.emit('ram');this.hurt(10,'ram');this.emit('msg',{txt:'El casco del barco ha arrancado el periscopio',k:2});}}}}
   dcStep(dt){for(const c of this.dcs){c.y+=c.v*dt;if(c.y>0&&!c.sp){c.sp=1;this.emit('splash',{x:c.x,z:c.z});}if(c.y>=c.set){c.end=1;const s=this.s,dx=c.x-s.x,dz=c.z-s.z,al=cl(dx*Math.cos(s.hd)+dz*Math.sin(s.hd),-30,30),d=hyp(dx-Math.cos(s.hd)*al,dz-Math.sin(s.hd)*al,c.set-s.depth);this.emit('dc',{x:c.x,z:c.z,y:c.set,d});if(d<6)this.hurt(60+this.r()*45,'dc');else if(d<30)this.hurt(38*Math.pow((30-d)/24,1.6),'dc');}}this.dcs=this.dcs.filter(c=>!c.end);}
   hunted(){return this.ships.filter(k=>k.ai&&k.state=='ok'&&['hunt','attack','run'].includes(k.ai.st));}
-  rules(dt){const s=this.s,m=this.m;this.zigT-=dt;if(this.zigT<0&&!this.alarm&&this.guide.base>0){this.zigT=170+this.r()*160;if(m.ships.length>1){const c=this.guide0??(this.guide0=this.course);this.course=wrap(c+(this.r()-.5)*34*D);for(const k of this.ships)if(!k.ai&&k.state=='ok')k.oHd=this.course;}}
+  rules(dt){const s=this.s,m=this.m;this.zigT-=dt;if(this.zigT<0&&!this.alarm&&this.guide.base>0&&!m.scatter){this.zigT=170+this.r()*160;if(m.ships.length>1){const c=this.guide0??(this.guide0=this.course);this.course=wrap(c+(this.r()-.5)*34*D);for(const k of this.ships)if(!k.ai&&k.state=='ok')k.oHd=this.course;}}
     for(const k of this.ships)if(!k.ai&&k.state=='ok'&&this.spotted(k,dt)&&!this.alarm){this.emit('seen',{ship:k});this.raise(s.x,s.z,k);}
-    if(this.lateT!=null&&this.t>this.lateT){this.lateT=null;const l=m.late;m._;const k=this.mk({kind:l.kind,x:l.x,z:l.z,name:'destructor',hd:-120,sp:20,escort:true,opt:{radar:false,camo:0,g:'#7b8488',seed:4}},this.ships.length);k.ai.st='hunt';k.ai.est={x:s.x+(this.r()-.5)*1200,z:s.z+(this.r()-.5)*1200,vx:0,vz:0,d:20,t:this.t};this.ships.push(k);this.emit('newship',{ship:k});}
-    if(!this.done&&this.sunk>=m.need){this.done=true;this.doneT=this.t;this.emit('objective');}
+    if(this.lateT!=null&&this.t>this.lateT){this.lateT=null;const l=m.late,b=this.r()*2*Math.PI,x=l.r?s.x+Math.cos(b)*l.r:l.x,z=l.r?s.z+Math.sin(b)*l.r:l.z;const k=this.mk({kind:l.kind,x,z,name:l.name||'destructor',hd:Math.atan2(s.z-z,s.x-x)/D,sp:l.sp||20,escort:true,opt:l.opt||{radar:false,camo:0,g:'#7b8488',seed:4}},this.ships.length);k.ai.st='hunt';k.ai.est={x:s.x+(this.r()-.5)*1200,z:s.z+(this.r()-.5)*1200,vx:0,vz:0,d:20,t:this.t};this.ships.push(k);this.emit('newship',{ship:k,txt:l.txt});}
+    if(m.fog&&!this.fogOn&&this.t>m.fog.from){this.fogOn=1;this.emit('msg',{txt:m.fog.txt,k:1});}
+    if(!this.done&&this.sunk>=m.need){this.done=true;this.doneT=this.t;if(m.late?.done)this.lateT=this.t+m.late.after;this.emit('objective');}
     if(this.done){const h=this.hunted(),near=this.ships.some(k=>k.ai&&k.state=='ok'&&this.rel(k).r<1400);const pend=this.lateT!=null||this.ships.some(k=>k.state=='sinking'&&k.sink<.97);if(this.t-this.doneT>28&&!h.length&&!pend&&!near)this.end('win');else if(this.t-this.doneT>28&&h.length&&h.every(k=>this.rel(k).r>3800))this.end('win');}
-    else{const live=this.torps.some(p=>!p.end);if(this.ammo()==0&&!live)this.end('ammo');const left=this.ships.filter(k=>k.target&&k.state=='ok');if(left.length&&!live&&left.every(k=>{const{r,b}=this.rel(k);return r>9500||(r>6500&&Math.abs(wrap(k.hd-b))<1.2&&k.sp>4);}))this.end('gone');}
+    else{const live=this.torps.some(p=>!p.end);if(this.ammo()==0&&!live)this.end('ammo');const left=this.ships.filter(k=>k.target&&k.state=='ok');// perdidos los que ya no se pueden alcanzar: se acaba si los demás no bastan para cumplir
+      const near=left.filter(k=>{const{r,b}=this.rel(k);return!(r>9500||(r>6500&&Math.abs(wrap(k.hd-b))<1.2&&k.sp>4));});if(left.length&&!live&&near.length<m.need-this.sunk)this.end('gone');}
     if(s.flood>=100||(s.bat<=0&&s.o2<=0)){if(!this.blow){this.blow=true;this.emit('msg',{txt:'¡Hay que emerger! Soplando lastres',k:2});}s.oDepth=0;s.crash=false;if(s.flood>95){s.flood=95;s.leaks=0;}s.depth=Math.max(0,s.depth-dt*1.4);if(s.depth<1)this.end(this.ships.some(k=>k.ai&&k.state=='ok'&&this.rel(k).r<6000)?'capture':'crush');}}
   end(r){if(this.over)return;if(r!='win'&&this.done&&r=='gone')return;this.over=r;this.emit('over',{r});}
 }
