@@ -16,7 +16,7 @@ Para comprobar cambios con Playwright:
 ## Arquitectura
 
 - `js/sim.js`: reglas y física, sin gráficos ni DOM. Avisa de lo que pasa con sucesos (`emit`) que `onEvent` de `js/main.js` convierte en mensajes, sonido y efectos.
-- `js/missions.js`: datos de las misiones. Metros y grados; norte = +x, este = +z. `PARTS` son los grupos del menú. Opcionales: `bottom` (fondo), `shore` (costa al norte), `ice`, `fog` (niebla que avanza), `radar` (los escoltas nos descubren aunque haya niebla), `scatter` (cada barco a su rumbo) y `late` (escolta que llega tras la alarma o, con `done`, al cumplir el objetivo).
+- `js/missions.js`: datos de las misiones. Metros y grados; norte = +x, este = +z. `PARTS` son las pestañas de la pantalla de misiones. Opcionales: `bottom` (fondo), `shore` (costa al norte), `ice`, `fog` (niebla que avanza), `radar` (los escoltas nos descubren aunque haya niebla), `scatter` (cada barco a su rumbo) y `late` (escolta que llega tras la alarma o, con `done`, al cumplir el objetivo).
 - `js/main.js`: arranque, bucle, entrada y pantallas de texto. Los botones llevan `data-a="acción:valor"` y todos pasan por `act()`.
 - `js/ui.js`: mandos, retículo y carta en canvas 2D.
 - `js/world.js` (escena exterior), `ocean.js`, `sky.js`, `ships.js`, `fx.js`, `post.js`, `room.js` (sala de control).

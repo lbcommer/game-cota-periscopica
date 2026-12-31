@@ -2,6 +2,11 @@
 
 El número está en `js/version.js` y se ve en pequeño al final del menú.
 
+## 2.1.0 (31 de diciembre de 2026)
+
+- Portada nueva: todo cabe sin desplazarse y el botón principal lleva a la siguiente misión pendiente.
+- Las misiones tienen su propia pantalla, con una pestaña por grupo.
+
 ## 2.0.0 (31 de diciembre de 2026)
 
 - Cuatro misiones nuevas: los petroleros de Aruba, el convoy PQ 17, el portaaviones Eagle y el convoy ONS 5.

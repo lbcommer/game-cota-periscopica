@@ -79,5 +79,5 @@ export const MISSIONS=[
  ships:G(84,1250,2700,[['freighter',0,0,{name:'Harperley',tons:4586,sp:7,need:1,target:true,opt:{hull:'#4b5053',seed:3}}],['freighter',-620,-60,{name:'West Maximus',tons:5561,sp:7,need:2,target:true,opt:{hull:'#5b6165',seed:6}}],['freighter',560,-620,{name:'mercante del convoy',tons:5000,sp:7,need:1,target:true,opt:{hull:'#2c3033',seed:10}}],['freighter',-150,-700,{name:'mercante del convoy',tons:5000,sp:7,need:2,target:true,opt:{hull:'#4b5053',seed:13}}],
   ['destroyer',1700,-100,{name:'HMS Vidette',sp:8,escort:true,opt:{radar:true,camo:0,seed:4}}],['corvette',600,2100,{name:'HMS Loosestrife',sp:8,escort:true,opt:{seed:5}}],['corvette',-1500,1900,{name:'HMS Snowflake',sp:8,escort:true,opt:{seed:7}}],['corvette',-300,-1700,{name:'HMS Sunflower',sp:8,escort:true,opt:{seed:8}}]])},
 ];
-// Grupos del menú: título, primera misión y la siguiente a la última
+// Pestañas de la pantalla de misiones: título, primera misión y la siguiente a la última
 export const PARTS=[['Primeros años',0,6],['El cambio de marea',6,10]];
