@@ -2,6 +2,12 @@
 
 El número está en `js/version.js` y se ve en pequeño al final del menú.
 
+## 1.6.0 (31 de diciembre de 2026)
+
+- Aviso de ruido junto a la velocidad: bajo, medio o alto. Con más ruido, los escoltas te oyen desde más lejos.
+- En móviles bajos, los botones «Control» y «Carta» ya no quedan cortados.
+- En ventanas bajas de ordenador, el texto «Bajar periscopio» cabe en su botón.
+
 ## 1.5.0 (31 de diciembre de 2026)
 
 - La velocidad del submarino, en nudos, se ve en el periscopio, en la carta y en la sala de control.
