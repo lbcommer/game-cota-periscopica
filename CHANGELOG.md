@@ -2,6 +2,10 @@
 
 El número está en `js/version.js` y se ve en pequeño al final del menú.
 
+## 1.5.0 (31 de diciembre de 2026)
+
+- La velocidad del submarino, en nudos, se ve en el periscopio, en la carta y en la sala de control.
+
 ## 1.4.0 (25 de diciembre de 2026)
 
 - En móvil se juega en vertical: al girarlo, la partida se pausa y un aviso pide volver a ponerlo derecho. En Android, con el juego instalado, la pantalla ya no gira. En tablet y ordenador no cambia nada.
